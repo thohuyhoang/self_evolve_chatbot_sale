@@ -1,27 +1,26 @@
-1. Cách vận hành system : 
-setup database (chỉ cần làm 1 lần)
-- cd vào trong repo self_evolve_chatbot_system
-- docker compose up 
-- vào http://localhost:5050/ để access pgadmin
-- để vào nhập tên đăng nhập : admin@example.com và mật khẩu : 123
+1. System Operation:
+Database Setup (perform once)
+- cd to the `self_evolve_chatbot_system` repository.
+- Run `docker compose up`.
+- Access pgAdmin at http://localhost:5050/.
+- Log in using the username `admin@example.com` and password `123`.
 ![alt text](photos/pgadmin.png)
-- tạo server DataChatBot + database mydatabase_chatbotsale có mật khẩu 123
+- Create a server named `DataChatBot` and a database named `mydatabase_chatbotsale` (set the password to `123`).
 ![alt text](photos/server.png)
 ![alt text](photos/database.png)
-- tạo schema formal_informal bằng cách copy content của dataset_formal_informal_new.sql vào trong chỗ querry (trong pgadmin vào tools -> querry tool) trong pgadmin và chạy querry 
+- Create a schema named `formal_informal` by copying the contents of `dataset_formal_informal_new.sql` into the Query Tool (in pgAdmin, go to Tools -> Query Tool) and executing the query.
 
+Environment Setup:
 
-setup môi trường : 
+- Run `python -m venv chatbot` to initialize a Python virtual environment.
+- In `prompting_with_cache.py`, replace `"API_KEY"` on line 18 with your DeepSeek API key.
+- In `up.py`, replace `n` on line 75 with any positive integer (refer to the chatbot system's operating mechanism).
 
-- chạy python -m venv chatbot để vào python virtual environment
-- trong prompting_with_cache.py thay "API_KEY" trong dòng 18 thành api deepseek
-- trong up.py trong dòng 75 thay n bằng một số nguyên dương bất kì (xem cơ chế hoạt động của system chatbot)
-
-chạy system :
-- trong vscode ở file ui.py chạy bằng nút run
-- Để gửi message : viết message trong thành dài phía dưới rồi nhấn "send"
-- Muốn kết thúc cuộc trò chuyện bấm "end conversation" thì sẽ quay lại màn hình ban đầu
-- Để thoát giao diện bấm "x" ở trên cùng
+Running the System:
+- In VS Code, open `ui.py` and click the "Run" button.
+- To send a message: Type your message into the input bar at the bottom and click "Send."
+- To end a conversation: Click "End Conversation" to return to the initial screen.
+- To exit the interface: Click the "x" button at the top.
 ![alt text](photos/ui.png)
 
 
@@ -31,52 +30,45 @@ chạy system :
 
 
 
-2. Cơ chế hoạt động của system chatbot
+2. Chatbot System Operating Mechanism
 
-System chatbot hoạt động với 2 cơ chế : 
-- Cải thiện cuộc trò chuyện đang diễn ra bằng cách prompt injection objection type, style (formal/informal) của cuộc trò chuyện.
-
-![alt text](photos/system_mecansime_1.png)
+The chatbot system functions via two mechanisms:
+- It improves ongoing conversations by injecting prompts related to the conversation's objective type and style (formal/informal). ![alt text](photos/system_mecansime_1.png)
 
 
 
-- Cải thiện model sau n cuộc trò chuyện từ những cuộc trò chuyện được stocke  ở trong Postgresql
+- Model improvement after *n* conversations, based on data stored in PostgreSQL.
 
 ![alt text](photos/system_mecansime_2.png)
 
 
 
 
-chú thích : 
+Legend:
 
-modèle 1 : Phát hiện có objection hay không trong message
-modèle 2 : Classification  xem message có formal hay không
-modèle 3 : classification loại objection của message
-modèle 4 : Classification kết quả của conversation bán hàng (thành công/thất bại)
-
-
-3. Những file và folder chính giúp làm hoạt động system
-
-- ui.py: thành phần cốt lõi của hệ thống, chứa giao diện người dùng (UI) và tích hợp các chức năng chính từ các tập lệnh (script) được mô tả bên dưới; thành phần này tiếp nhận tin nhắn từ phía khách hàng, tạo system prompt (dựa trên mức độ trang trọng, loại phản đối và độ dài của tin nhắn), rồi trả về phản hồi.
-- prompting_with_cache.py: xử lý các lệnh gọi API tới mô hình deepseek-v4-flash; hàm "response" trong tập lệnh này nhận tin nhắn từ khách hàng, ngữ cảnh cuộc hội thoại hiện tại và tiền tố (prompt prefix) làm đầu vào để tạo ra phản hồi.
-- Objection_detection_classification.py: chứa 2 model (model 1 và 3).*
-- style_detection.py và result_of_conversation_classification.py: lần lượt chứa model 2 và model 4.
-- improve_model.py: tập trung vào các cải tiến định kỳ đã được đề cập trong kiến ​​trúc hệ thống.
+Modèle 1: Detects whether an objection is present in a message.
+Modèle 2: Classifies the formality level of a message.
+Modèle 3: Classifies the type of objection present in a message.
+Modèle 4: Classifies the outcome of a sales conversation (success/failure).
 
 
-4. Những file và folder quan trọng khác để vận hành system : 
-- dataset_formal_informal_new.sql : script sql để import những conversation mới trong database
-- docker-compose.yml : file yml để chạy 2 container docker pgadmin và postgresql
+3. Key files and folders supporting system operations:
 
-- ./chatbot : virtual env python để chạy được chatbot (quản lí python dependencies)
-- ./datasets : những dataset tạo ra dùng để train model 
-- ./models : folder chứa các model từ 1-4 
+- ui.py: The core component of the system; it contains the user interface (UI) and integrates the primary functions from the scripts described below. It receives messages from customers, generates a system prompt (based on the formality level, objection type, and message length), and returns a response.
+- prompting_with_cache.py: Handles API calls to the *deepseek-v4-flash* model. The "response" function in this script takes the customer's message, the current conversation context, and a prompt prefix as inputs to generate a response.
+- Objection_detection_classification.py: Contains two models (Model 1 and Model 3).
+- style_detection.py and result_of_conversation_classification.py: Contain Model 2 and Model 4, respectively.
+- improve_model.py: Focuses on the periodic model improvements mentioned in the system architecture. 4. Other important files and folders for system operation:
+- dataset_formal_informal_new.sql: SQL script for importing new conversations into the database.
+- docker-compose.yml: YAML file for running two Docker containers: pgAdmin and PostgreSQL.
+
+- ./chatbot: Python virtual environment for running the chatbot (manages Python dependencies).
+- ./datasets: Datasets created for model training.
+- ./models: Folder containing models 1 through 4.
 
 
-5. Những folder phụ ko dùng để vận hành system : 
-- ./archive_finding_dataset :  những script dùng trong quá trình tạo dataset training
-- ./testing script : folder chứa những script test khác nhau
-- ./photos :  ảnh cho vào README.md
+5. Auxiliary folders not used for system operation:
+- ./archive_finding_dataset: Scripts used during the dataset creation process for training.
+- ./testing script: Folder containing various test scripts.
+- ./photos: Images used in the README.md file.
 .......
-
-
